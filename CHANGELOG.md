@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-17
+
 ### Added
 - Cisco ASA and FTD, in the existing `cisco/` vendor folder, for CVE-2026-131524 (Cisco advisory cisco-sa-asaftd-vpn-rce-r4rHZ4QV), all for `show running-config` (`config_format: asa-running-config`) and `status: synthetic-tested`. They have not yet been checked against a real ASA or FTD; the ASA and FTD section of `cisco/README.md` says how to assign them and how to read a fail.
   - `cisco/asa-vpn-webserver-exposure` (`kind: hardening`, rConfig V8.0.2), for ASA and FTD, with two rules: no `enable <interface>` line in the top-level `webvpn` block, and no `crypto ikev2 enable <interface> client-services` line. A fail means the VPN web server is reachable, so a firewall meant to terminate remote access VPN fails by design. The webvpn rule ignores indented `webvpn` sub-blocks inside group policies. No framework references, so no ASA framework files.
