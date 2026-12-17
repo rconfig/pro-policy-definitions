@@ -1,0 +1,12 @@
+title: "Cisco ASA approved release (example values)"
+description: "Checks that the ASA runs a release on your own approved list, not a hardening baseline. The listed releases 9.20(4)54, 9.22(3)50 and 9.24(10)3 are example values: replace them with the releases you confirmed in the Cisco Software Checker before use. Assign to ASA devices only."
+vendor: cisco
+os: asa
+config_format: asa-running-config
+# collection_command: rConfig-templates cisco/cisco-asa-ssh-enable.yml connects to ASA. rConfig Pro has no ASA or FTD demo platform to cite.
+collection_command: "show running-config"
+kind: operational
+min_rconfig_version: 8.0.0
+status: synthetic-tested
+framework_claim: null
+notes: "Example values. Written for CVE-2026-131524, Cisco advisory cisco-sa-asaftd-vpn-rce-r4rHZ4QV (https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV). The version list is an example: replace it with the releases you confirmed in the Cisco Software Checker. Escape the dots and brackets when you edit it, for example 9\\.20\\(4\\)54. It shows the release only, not whether a device was compromised. Tested against synthetic show running-config samples only; not checked against output from a real ASA."

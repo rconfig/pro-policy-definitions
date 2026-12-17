@@ -1,0 +1,3 @@
+// CVE-2026-131524: FTD must run an approved release that fixes all five December 2026 SSL VPN CVEs
+#[must_match_regex]
+/^NGFW Version (7\.4\.12|7\.6\.10)(?:\s|$)/m

@@ -1,0 +1,7 @@
+// CVE-2026-131524 exposure: SSL VPN must not be enabled on any interface under webvpn
+#[must_not_match_regex]
+/^webvpn[ \t]*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+enable \S+/m
+
+// CVE-2026-131524 exposure: IKEv2 client services must not be enabled on any interface
+#[must_not_match_regex]
+/^crypto ikev2 enable \S+ client-services/m

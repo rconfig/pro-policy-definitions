@@ -1,6 +1,6 @@
 # Cisco Policy Templates
 
-Policy definitions for Cisco IOS and IOS XE (`ios-*` files), Cisco IOS XR (`iosxr-*` files) and Cisco NX-OS (`nxos-*` files). The sets are separate: each set's rules are written for its own OS and do not match the others' configs.
+Policy definitions for Cisco IOS and IOS XE (`ios-*` files), Cisco IOS XR (`iosxr-*` files), Cisco NX-OS (`nxos-*` files), and Cisco ASA and FTD (`asa-*` and `ftd-*` files). The sets are separate: each set's rules are written for its own OS and do not match the others' configs.
 
 ## Cisco IOS and IOS XE
 
@@ -183,4 +183,59 @@ Not stated. The rules were written from the Cisco Nexus 9000 NX-OS 10.5(x) confi
 - SNMP users are printed in `show running-config` with their localized keys, so the rule can see them. No rule requires AES privacy on every user: since 10.1(1) AES-128 is the default privacy protocol, and it is not documented whether a user created without the keyword prints `priv aes-128`. `snmp-server globalEnforcePriv` makes every user encrypt SNMP messages.
 - `no cdp enable` must be at column 0 to count. The per-interface `no cdp enable` lines are indented and are not matched.
 - No DNS server rule: the `ip name-server ... use-vrf` syntax could not be confirmed on a Cisco page. No interface description rule: whether a port with no `shutdown` line is up depends on `system default switchport shutdown`, which is set once for the switch and is not visible per interface.
+- Regex rules use the `/.../m` form so that `^` and `$` match at each line of the config.
+
+## Cisco ASA and FTD
+
+> [!WARNING]
+> These rules have not yet been checked against a real ASA or FTD. Their status is `synthetic-tested`: the expected results are recorded against synthetic `show running-config` samples written by hand. They were written for CVE-2026-131524, Cisco advisory [cisco-sa-asaftd-vpn-rce-r4rHZ4QV](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV).
+
+### Expected config format
+
+Running configuration as returned by `show running-config`, on ASA and on FTD. Top-level commands start in column 0 and sub-commands are indented. ASA output has an `ASA Version` line and FTD output an `NGFW Version` line near the top:
+
+```
+ASA Version 9.20(4)54
+!
+hostname fw-edge01
+crypto ikev2 enable outside
+webvpn
+ enable outside
+ anyconnect enable
+```
+
+All three files and all ASA and FTD samples use `config_format: asa-running-config`.
+
+### Available Policies
+
+| File | Purpose | Rules | Minimum rConfig |
+|---|---|---|---|
+| `asa-vpn-webserver-exposure.policy` | The VPN web server is not reachable: no `enable <interface>` line in the top-level `webvpn` block, and no `crypto ikev2 enable <interface> client-services` line. For ASA and FTD. | 2 | V8.0.2 |
+| `asa-approved-release.policy` | Example values, not a hardening check. The `ASA Version` line is one of 9.20(4)54, 9.22(3)50 or 9.24(10)3. Replace the list with the releases you confirmed in the Cisco Software Checker before use. For ASA only. | 1 | V8.0.0 |
+| `ftd-approved-release.policy` | Example values, not a hardening check. The `NGFW Version` line is 7.4.12 or 7.6.10. Replace the list with the releases you confirmed in the Cisco Software Checker before use. For FTD only. | 1 | V8.0.0 |
+
+The minimum version comes from the methods each file uses: `must_not_match_regex` needs V8.0.2 or later.
+
+No rule lists a NIST SP 800-53, HIPAA, NIST CSF or ISO/IEC 27001:2022 reference, so there are no ASA framework files.
+
+### Assigning the policies
+
+Assign each policy against `show running-config`:
+
+- `asa-vpn-webserver-exposure.policy` to ASA and FTD devices.
+- `asa-approved-release.policy` to ASA devices only. It fails on every FTD.
+- `ftd-approved-release.policy` to FTD devices only. It fails on every ASA.
+
+### Reading the results
+
+- A fail on the exposure policy means the VPN web server is reachable on that device. A firewall meant to terminate remote access VPN fails by design.
+- The FTD 7.4 and 7.6 fixes are hot fixes. The `NGFW Version` line does not prove a hot fix is installed, so a pass on the FTD release policy does not show that the hot fix is on the device.
+- These policies show exposure and release. They do not show whether a device was compromised.
+
+### Implementation Notes
+
+- The webvpn rule anchors on the top-level `webvpn` block, so indented `webvpn` sub-blocks inside group policies are ignored. It reads the indented lines under the top-level `webvpn` line and fails on any line that is `enable` followed by an interface name. `anyconnect enable` and `tunnel-group-list enable` do not count.
+- The IKEv2 rule fails only on `crypto ikev2 enable <interface> client-services`, with or without a port. `crypto ikev2 enable <interface>` on its own passes.
+- The webvpn rule allows CRLF line endings in the config. The samples in the repository are LF only, because `.gitattributes` forces LF on them; the same samples with CRLF endings give the same results in rConfig Pro.
+- The release rules match the version line as a whole word, so `9.20(4)54` does not match `9.20(4)540`. Escape dots and brackets when you replace a version, for example `9\.20\(4\)54` or `7\.4\.12`.
 - Regex rules use the `/.../m` form so that `^` and `$` match at each line of the config.

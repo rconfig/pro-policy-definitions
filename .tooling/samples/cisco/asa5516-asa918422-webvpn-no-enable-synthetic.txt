@@ -1,0 +1,80 @@
+: Saved
+:
+: Hardware:   ASA5516, 8192 MB RAM, CPU Atom C2000 series 2416 MHz, 1 CPU (8 cores)
+:
+ASA Version 9.18(4)22
+!
+hostname fw-edge02
+domain-name example.com
+enable password $sha512$5000$AAAAAAAAAAAAAAAAAAAAAA==$BBBBBBBBBBBBBBBBBBBBBB== pbkdf2
+names
+no mac-address auto
+!
+interface GigabitEthernet1/1
+ nameif outside
+ security-level 0
+ ip address 203.0.113.12 255.255.255.0
+!
+interface GigabitEthernet1/2
+ nameif inside
+ security-level 100
+ ip address 198.51.100.1 255.255.255.0
+!
+interface Management1/1
+ management-only
+ nameif management
+ security-level 100
+ ip address 192.0.2.12 255.255.255.0
+!
+ftp mode passive
+dns server-group DefaultDNS
+ domain-name example.com
+object network INSIDE-NET
+ subnet 198.51.100.0 255.255.255.0
+access-list OUTSIDE-IN extended deny ip any any log
+pager lines 24
+logging enable
+logging timestamp
+logging host management 192.0.2.20
+mtu outside 1500
+mtu inside 1500
+mtu management 1500
+access-group OUTSIDE-IN in interface outside
+route outside 0.0.0.0 0.0.0.0 203.0.113.1 1
+aaa authentication ssh console LOCAL
+ssh 192.0.2.0 255.255.255.0 management
+ssh timeout 5
+ssh version 2
+crypto ikev2 policy 10
+ encryption aes-256
+ integrity sha256
+ group 20
+ prf sha256
+ lifetime seconds 86400
+ntp server 192.0.2.10 source management
+!
+webvpn
+ anyconnect image disk0:/anyconnect-win-4.10.08025-webdeploy-k9.pkg 1
+ anyconnect enable
+ tunnel-group-list enable
+ cache
+  disable
+ error-recovery disable
+group-policy GP-REMOTE internal
+group-policy GP-REMOTE attributes
+ dns-server value 192.0.2.53
+ vpn-tunnel-protocol ikev2 ssl-client
+ default-domain value example.com
+username admin password $sha512$5000$CCCCCCCCCCCCCCCCCCCCCC==$DDDDDDDDDDDDDDDDDDDDDD== pbkdf2 privilege 15
+tunnel-group TG-REMOTE type remote-access
+tunnel-group TG-REMOTE general-attributes
+ default-group-policy GP-REMOTE
+tunnel-group TG-REMOTE webvpn-attributes
+ group-alias REMOTE enable
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+prompt hostname context
+Cryptochecksum:00000000000000000000000000000000
+: end

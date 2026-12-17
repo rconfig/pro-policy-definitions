@@ -35,7 +35,7 @@ CONFIG_FORMATS = (
     'ios-running-config', 'junos-display-set', 'junos-brace',
     'fortios-full-config', 'routeros-export', 'bigip-scf',
     'iosxr-running-config', 'nxos-running-config', 'eos-running-config',
-    'ocnos-running-config', 'panos-brace',
+    'ocnos-running-config', 'panos-brace', 'asa-running-config',
 )
 KINDS = ('hardening', 'operational', 'template', 'framework')
 STATUSES = ('lab-tested', 'synthetic-tested', 'under-review')

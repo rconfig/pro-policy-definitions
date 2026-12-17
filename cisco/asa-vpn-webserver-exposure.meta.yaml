@@ -1,0 +1,21 @@
+title: "Cisco ASA and FTD VPN web server exposure"
+description: "Fails when the VPN web server is reachable: SSL VPN enabled on an interface in the top-level webvpn block, or IKEv2 client services enabled on an interface. Applies to ASA and FTD show running-config. A firewall meant to terminate remote access VPN fails by design."
+vendor: cisco
+os: asa
+config_format: asa-running-config
+# collection_command: rConfig-templates cisco/cisco-asa-ssh-enable.yml connects to ASA. rConfig Pro has no ASA or FTD demo platform to cite.
+collection_command: "show running-config"
+kind: hardening
+min_rconfig_version: 8.0.2
+status: synthetic-tested
+framework_claim: null
+notes: "Written for CVE-2026-131524, Cisco advisory cisco-sa-asaftd-vpn-rce-r4rHZ4QV (https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV). Assign to ASA and FTD devices. It shows exposure only, not whether a device was compromised. The webvpn rule anchors on the top-level webvpn block, so indented webvpn sub-blocks inside group policies are ignored. Tested against synthetic show running-config samples only; not checked against output from a real ASA or FTD."
+# References for each rule, in file order. nist_800_53: NIST SP 800-53 control; hipaa: 45 CFR
+# section; nist_csf: NIST CSF 1.1 subcategory; iso27001: ISO/IEC 27001:2022 Annex A control.
+# They record controls the rule is relevant to; they do not claim the rule fully meets them.
+# None are recorded: no existing rule in this repository maps a vulnerability exposure check.
+rules:
+  - description: "CVE-2026-131524 exposure: SSL VPN must not be enabled on any interface under webvpn"
+    references: {}
+  - description: "CVE-2026-131524 exposure: IKEv2 client services must not be enabled on any interface"
+    references: {}

@@ -60,6 +60,7 @@ Policy files must use LF line endings. rConfig's parser expects `\n` after each 
 - Juniper templates are written for `display set` format and are `synthetic-tested`: they have not yet been checked against a real Junos device. See `juniper/README.md`.
 - Cisco IOS XR templates (`cisco/iosxr-*`) are `synthetic-tested`: they have not yet been checked against a real IOS XR router. See the IOS XR section of `cisco/README.md`.
 - Cisco NX-OS templates (`cisco/nxos-*`) are `synthetic-tested`: they have not yet been checked against a real NX-OS switch. See the NX-OS section of `cisco/README.md`.
+- Cisco ASA and FTD templates (`cisco/asa-*` and `cisco/ftd-*`) are `synthetic-tested`: they have not yet been checked against a real ASA or FTD. The two approved-release files hold example version lists to replace with your own. See the ASA and FTD section of `cisco/README.md`.
 - Arista EOS templates (`arista/eos-*`) are `synthetic-tested`: they have not yet been checked against a real EOS switch. See `arista/README.md`.
 - PAN-OS templates (`palo-alto/panos-*`) are `synthetic-tested` and cover brace format from `show config running` only: they have not yet been checked against a real firewall, and settings pushed from Panorama may not appear in that output. See `palo-alto/README.md`.
 - IP Infusion OcNOS templates (`ip-infusion/ocnos-*`) are `lab-tested` against a sanitised `show running-config` from a real OcNOS-SP 7.0.0 router; the DC edition has not been tested. See `ip-infusion/README.md`.

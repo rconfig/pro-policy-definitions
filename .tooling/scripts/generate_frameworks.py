@@ -34,6 +34,7 @@ PLATFORMS = {
     ('cisco', 'ios'): 'Cisco IOS',
     ('cisco', 'iosxr'): 'Cisco IOS XR',
     ('cisco', 'nxos'): 'Cisco NX-OS',
+    ('cisco', 'asa'): 'Cisco ASA',
     ('fortinet', 'fortios'): 'FortiOS',
     ('juniper', 'junos'): 'Junos',
     ('arista', 'eos'): 'Arista EOS',

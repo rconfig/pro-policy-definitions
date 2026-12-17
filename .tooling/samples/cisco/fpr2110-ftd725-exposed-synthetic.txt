@@ -1,0 +1,76 @@
+: Saved
+:
+: Hardware:   FPR-2110, 13701 MB RAM, CPU MIPS 1200 MHz, 1 CPU (6 cores)
+:
+NGFW Version 7.2.5
+!
+hostname ftd-edge02
+enable password ***** pbkdf2
+strong-encryption-disable
+no asp inspect-dp ack-passthrough
+service-module 0 keepalive-timeout 4
+service-module 0 keepalive-counter 6
+names
+no mac-address auto
+!
+interface Ethernet1/1
+ nameif outside
+ cts manual
+  propagate sgt preserve-untag
+  policy static sgt disabled trusted
+ security-level 0
+ ip address 203.0.113.21 255.255.255.0
+!
+interface Ethernet1/2
+ nameif inside
+ security-level 0
+ ip address 198.51.100.2 255.255.255.0
+!
+interface Management1/1
+ management-only
+ nameif diagnostic
+ security-level 0
+ no ip address
+!
+dns domain-lookup outside
+dns server-group DefaultDNS
+ domain-name example.com
+access-list CSM_FW_ACL_ remark rule-id 9998: PREFILTER POLICY: Default Tunnel and Priority Policy
+access-list CSM_FW_ACL_ advanced deny ip any any rule-id 268434432 event-log flow-start
+pager lines 24
+logging enable
+logging timestamp
+logging host inside 192.0.2.20
+mtu outside 1500
+mtu inside 1500
+mtu diagnostic 1500
+access-group CSM_FW_ACL_ global
+route outside 0.0.0.0 0.0.0.0 203.0.113.1 1
+crypto ikev2 policy 10
+ encryption aes-gcm-256
+ integrity null
+ group 20
+ prf sha384
+ lifetime seconds 86400
+crypto ikev2 enable outside client-services port 443
+!
+webvpn
+ enable outside
+ anyconnect image disk0:/anyconnect-win-4.10.08025-webdeploy-k9.pkg 1
+ anyconnect enable
+ tunnel-group-list enable
+ cache
+  disable
+ error-recovery disable
+group-policy DfltGrpPolicy attributes
+ vpn-tunnel-protocol ikev2 ssl-client
+ webvpn
+  anyconnect ssl dtls enable
+  anyconnect keep-installer installed
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+prompt hostname context
+Cryptochecksum:00000000000000000000000000000000
+: end

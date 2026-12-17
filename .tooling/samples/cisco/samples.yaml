@@ -64,3 +64,59 @@ samples:
     source: synthetic
     hardened: false
     origin: "Built from the same direct render and sanitising as n9k-93180-nxos1034a-hardened-synthetic.txt (Pro commit e3b946d347, device dub-dc1-nx01, version 10.3(4a), no mutations, no seed), including the removal of the unprinted no feature telnet and feature ssh lines, then renamed dub-dc1-nx02 on 198.51.100.42 (with its vPC peer and keepalive addresses swapped) and edited by hand so that every rule in the cisco/nxos-* hardening topic files fails: feature telnet and no feature ssh added; the MOTD banner removed; aaa authentication login default local and aaa accounting default local in place of the TACACS+ group; no password strength-check added; the netmon SNMP user changed to auth md5 (the admin user keeps the demo's auth md5); the remote logging server removed; logging timestamp milliseconds replaced with logging console 6; ip proxy-arp and ip directed-broadcast added on Vlan99. The demo's exec-timeout 15 on both lines, its v2c SNMP community and its lack of feature password encryption aes, globalEnforcePriv and no cdp enable are kept. For the operational standards file: the demo NTP servers 192.0.2.1 and 192.0.2.2 kept and the SNMP location removed. The keys, hashes and localized keys are made up. No device data."
+  - file: asa5516-asa920454-webvpn-enabled-synthetic.txt
+    name: Cisco ASA 5516-X, SSL VPN enabled on outside in the top-level webvpn block
+    os: asa
+    os_version: "9.20(4)54"
+    config_format: asa-running-config
+    source: synthetic
+    hardened: false
+    origin: "Written by hand in ASA show running-config form for cisco/asa-vpn-webserver-exposure and cisco/asa-approved-release. The top-level webvpn block has enable outside; crypto ikev2 enable outside has no client-services, so only the webvpn rule fails. No serial number line. The hashes are made up. No device data."
+  - file: asa5516-asa918422-webvpn-no-enable-synthetic.txt
+    name: Cisco ASA 5516-X, top-level webvpn block with no enable line
+    os: asa
+    os_version: "9.18(4)22"
+    config_format: asa-running-config
+    source: synthetic
+    hardened: true
+    origin: "Written by hand in ASA show running-config form. The top-level webvpn block has anyconnect enable and tunnel-group-list enable but no enable <interface> line, and there is no crypto ikev2 enable line, so both exposure rules pass. The release is not on the example approved list, so cisco/asa-approved-release fails. No serial number line. The hashes are made up. No device data. Hardened here means it passes cisco/asa-vpn-webserver-exposure."
+  - file: asa5516-asa922350-grouppolicy-webvpn-synthetic.txt
+    name: Cisco ASA 5516-X, webvpn sub-blocks under group policies only
+    os: asa
+    os_version: "9.22(3)50"
+    config_format: asa-running-config
+    source: synthetic
+    hardened: true
+    origin: "Written by hand in ASA show running-config form. No top-level webvpn block; two group policies have indented webvpn sub-blocks, one with anyconnect ssl dtls enable. There is no crypto ikev2 enable line, so both exposure rules pass. No serial number line. The hashes are made up. No device data. Hardened here means it passes cisco/asa-vpn-webserver-exposure."
+  - file: asa5516-asa924103-ikev2-client-services-synthetic.txt
+    name: Cisco ASA 5516-X, IKEv2 client services enabled on outside
+    os: asa
+    os_version: "9.24(10)3"
+    config_format: asa-running-config
+    source: synthetic
+    hardened: false
+    origin: "Written by hand in ASA show running-config form. crypto ikev2 enable outside client-services port 443, and a top-level webvpn block with no enable <interface> line, so only the IKEv2 rule fails. No serial number line. The hashes are made up. No device data."
+  - file: asa5516-asa918422-ikev2-no-client-services-synthetic.txt
+    name: Cisco ASA 5516-X, IKEv2 enabled on outside without client services
+    os: asa
+    os_version: "9.18(4)22"
+    config_format: asa-running-config
+    source: synthetic
+    hardened: true
+    origin: "Written by hand in ASA show running-config form. crypto ikev2 enable outside with no client-services, and no top-level webvpn block, so both exposure rules pass. No serial number line. The hashes are made up. No device data. Hardened here means it passes cisco/asa-vpn-webserver-exposure."
+  - file: fpr2110-ftd7412-synthetic.txt
+    name: Cisco Firepower 2110 FTD, no VPN web server exposure
+    os: ftd
+    os_version: "7.4.12"
+    config_format: asa-running-config
+    source: synthetic
+    hardened: true
+    origin: "Written by hand in FTD show running-config form, with the NGFW Version line near the top. No top-level webvpn block and no crypto ikev2 enable line; DfltGrpPolicy has an indented webvpn sub-block. Both exposure rules pass and the release is on the example approved list for cisco/ftd-approved-release. No serial number line. No device data. Hardened here means it passes cisco/asa-vpn-webserver-exposure."
+  - file: fpr2110-ftd725-exposed-synthetic.txt
+    name: Cisco Firepower 2110 FTD, SSL VPN and IKEv2 client services enabled
+    os: ftd
+    os_version: "7.2.5"
+    config_format: asa-running-config
+    source: synthetic
+    hardened: false
+    origin: "Written by hand in FTD show running-config form, with the NGFW Version line near the top. The top-level webvpn block has enable outside and crypto ikev2 enable outside client-services port 443 is set, so both exposure rules fail. The release is not on the example approved list for cisco/ftd-approved-release. No serial number line. No device data."

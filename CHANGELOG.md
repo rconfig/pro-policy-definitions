@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Cisco ASA and FTD, in the existing `cisco/` vendor folder, for CVE-2026-131524 (Cisco advisory cisco-sa-asaftd-vpn-rce-r4rHZ4QV), all for `show running-config` (`config_format: asa-running-config`) and `status: synthetic-tested`. They have not yet been checked against a real ASA or FTD; the ASA and FTD section of `cisco/README.md` says how to assign them and how to read a fail.
+  - `cisco/asa-vpn-webserver-exposure` (`kind: hardening`, rConfig V8.0.2), for ASA and FTD, with two rules: no `enable <interface>` line in the top-level `webvpn` block, and no `crypto ikev2 enable <interface> client-services` line. A fail means the VPN web server is reachable, so a firewall meant to terminate remote access VPN fails by design. The webvpn rule ignores indented `webvpn` sub-blocks inside group policies. No framework references, so no ASA framework files.
+  - `cisco/asa-approved-release` and `cisco/ftd-approved-release` (`kind: operational`, rConfig V8.0.0), one rule each, with example version lists: ASA 9.20(4)54, 9.22(3)50 and 9.24(10)3, and FTD 7.4.12 and 7.6.10. Replace them with the releases you confirmed in the Cisco Software Checker. The FTD 7.4 and 7.6 fixes are hot fixes, and the `NGFW Version` line does not prove a hot fix is installed.
+  - None of the three shows whether a device was compromised.
+- Cisco samples in `.tooling/samples/cisco/`, written by hand: five ASA 5516-X configs (`asa5516-asa920454-webvpn-enabled`, `asa5516-asa918422-webvpn-no-enable`, `asa5516-asa922350-grouppolicy-webvpn`, `asa5516-asa924103-ikev2-client-services` and `asa5516-asa918422-ikev2-no-client-services`) and two Firepower 2110 FTD configs (`fpr2110-ftd7412` and `fpr2110-ftd725-exposed`), each `-synthetic.txt`. Each exposure rule fails on its own sample and passes on the others except the exposed FTD sample, which fails both. The same samples with CRLF line endings give the same results in rConfig Pro.
+
+### Changed
+- `.tooling/scripts/lint.py` accepts the new config format `asa-running-config`, and `CONTRIBUTING.md` lists it. `.tooling/scripts/generate_frameworks.py` registers `os: asa` for the `cisco/` folder, so the ASA hardening topic file is collected; it lists no framework references, so no ASA framework files are generated. `README.md` Status section names Cisco ASA and FTD.
+
 ## [1.5.0] - 2026-11-14
 
 ### Added
